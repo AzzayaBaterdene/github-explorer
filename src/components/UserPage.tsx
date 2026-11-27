@@ -101,7 +101,9 @@ function ProfileSection({ state, login, favouriteCount }: ProfileSectionProps) {
     case "error":
       return (
         <Card title="Profile">
-          <p role="alert">{errorMessage(state.error, login)}</p>
+          <p role="alert">
+            {errorMessage(state.error, { kind: "user", name: login })}
+          </p>
         </Card>
       );
 
@@ -142,7 +144,9 @@ function ReposSection({
     case "error":
       return (
         <Card title="Repositories">
-          <p role="alert">{errorMessage(state.error, login)}</p>
+          <p role="alert">
+            {errorMessage(state.error, { kind: "user", name: login })}
+          </p>
         </Card>
       );
 

@@ -25,6 +25,11 @@ export type Repo = {
   topics?: string[];
 };
 
+export type RepoDetail = Repo & {
+  topics: string[];
+  owner: { login: string };
+};
+
 //Keys are unknown in advance, and the object can be empty ({}). */
 export type LanguageBytes = Record<string, number>;
 
