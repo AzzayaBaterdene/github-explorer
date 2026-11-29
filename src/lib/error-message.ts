@@ -5,13 +5,21 @@ import { GitHubError } from "./github";
 
 export type FormatTime = (date: Date) => string;
 
+// What was being looked up when the error happened, so "not found" names the right thing.
+// Chose an object over a ready-made sentence because the wording stays in this one file,
+// and the union only lets callers pass a kind we have a sentence for.
+export type LookupTarget = {
+  kind: "user" | "repository";
+  name: string;
+};
+
 // Default: the user's own clock format, e.g. "14:32" or "2:32 PM".
 const defaultFormatTime: FormatTime = (date) =>
   date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export function errorMessage(
   error: unknown,
-  login: string,
+  target: LookupTarget,
   formatTime: FormatTime = defaultFormatTime,
 ): string {
   // Not our error (a bug, or something odd was thrown): one general message.
@@ -21,7 +29,7 @@ export function errorMessage(
 
   switch (error.kind) {
     case "not_found":
-      return `No user called "${login}".`;
+      return `No ${target.kind} called "${target.name}".`;
 
     case "rate_limited":
       // Don't invent a time we don't know.

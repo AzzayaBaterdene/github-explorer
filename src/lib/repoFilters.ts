@@ -23,6 +23,8 @@ export type RepoFilters = {
   favouritesOnly: boolean; // on → only repos whose id is in favouriteIds
 };
 
+
+
 // ── SORT RULES: a table, not if/else ─────────────────────────
 // "A list of cases, each with a value" → a table (like SECONDS_IN).
 // Record<Sort, …> forces a rule for EVERY sort: forget one → type error.

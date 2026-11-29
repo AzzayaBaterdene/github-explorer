@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SearchForm } from "./components/SearchForm";
 import { UserPage } from "./components/UserPage";
+import { Outlet } from "react-router";
 
 const USING_MOCKS = import.meta.env.VITE_MOCKS === "true";
 
@@ -20,7 +21,7 @@ export default function App() {
           <h1 className="text-2xl font-semibold tracking-tight">
             GitHub Explorer by Azzaya
           </h1>
-          <SearchForm onSearch={setLogin} />
+          <SearchForm />
           {USING_MOCKS && (
             <span className="rounded-full border border-warning bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning">
               Mock data
@@ -32,7 +33,8 @@ export default function App() {
       <main className={`${container} flex flex-1 flex-col gap-6 py-6`}>
         {/* Decision: key={login} gives each user a fresh UserPage, so favourites and
             filters reset on a new search instead of leaking from the last user. */}
-        <UserPage key={login} login={login} />
+        {/* <UserPage key={login} login={login} /> */}
+        <Outlet />
       </main>
 
       <footer className="border-t border-border">

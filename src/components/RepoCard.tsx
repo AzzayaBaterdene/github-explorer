@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { formatCount, timeAgo } from "../lib/format";
 import type { Repo } from "../lib/github-types";
 
@@ -7,21 +8,24 @@ type RepoCardProps = {
   isFavourite: boolean;
 };
 
-export function RepoCard({ repo, onToggleFavourite, isFavourite }: RepoCardProps) {
+export function RepoCard({
+  repo,
+  onToggleFavourite,
+  isFavourite,
+}: RepoCardProps) {
   return (
     <div className="flex flex-col gap-2 py-3">
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 break-words font-semibold">
-          <a
-            href={repo.html_url}
-            target="_blank"
-            rel="noreferrer"
+          {/* Links inside the app to the repo page (the GitHub link lives there). full_name isn't encoded: GitHub names only use letters, digits, - _ and ., which encodeURIComponent leaves unchanged, and its "/" has to stay. */}
+          <Link
+            to={`/repos/${repo.full_name}`}
             className="text-accent underline-offset-2 hover:underline"
           >
             {repo.name}
             {/* A new tab is a surprise for screen-reader users unless it's announced */}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+            {/* <span className="sr-only"> (opens in a new tab)</span> */}
+          </Link>
         </h3>
 
         <button
@@ -46,7 +50,10 @@ export function RepoCard({ repo, onToggleFavourite, isFavourite }: RepoCardProps
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         {repo.language && (
           <span className="inline-flex items-center gap-1">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-muted" />
+            <span
+              aria-hidden="true"
+              className="size-2.5 rounded-full bg-muted"
+            />
             {repo.language}
           </span>
         )}

@@ -1,7 +1,7 @@
 // src/lib/github.ts
 // Everything that talks to GitHub lives here. Components call getUser / getRepos and never
 // build URLs, set headers or look at status codes: they check GitHubError.kind instead.
-import type { GitHubUser, Repo } from "./github-types";
+import type { GitHubUser, Repo, RepoDetail } from "./github-types";
 
 const BASE_URL = "https://api.github.com";
 
@@ -108,6 +108,17 @@ export function getRepos(login: string, signal?: AbortSignal): Promise<Repo[]> {
   // NEW: signal
   return githubFetch<Repo[]>(
     `/users/${encodeURIComponent(login)}/repos?per_page=${REPOS_PER_PAGE}`,
+    signal,
+  );
+}
+
+export function getRepo(
+  owner: string,
+  repo: string,
+  signal?: AbortSignal,
+): Promise<RepoDetail> {
+  return githubFetch<RepoDetail>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
     signal,
   );
 }
