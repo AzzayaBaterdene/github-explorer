@@ -3,7 +3,7 @@ import RootLayout from "./routes/RootLayout";
 import { NotFound } from "./routes/NotFound";
 import { RootError } from "./routes/RootError";
 import { UserRoute } from "./routes/UserRoute";
-import { HomePage } from "./routes/HomePage";
+import { HomePage } from "./components/HomePage";
 import { RepoRoute } from "./routes/RepoRoute";
 
 // Setting up React Router in data mode, the mode this plan uses.
