@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import type { FiltersAction } from "../lib/filtersReducer";
 import type { RepoFilters } from "../lib/repoFilters";
 import { SORTS, SORT_LABELS, isSort } from "../lib/sorts";
 import { fieldClass } from "../lib/styles";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 
 type RepoToolbarProps = {
   filters: RepoFilters;
@@ -20,6 +22,26 @@ export function RepoToolbar({
   languages,
   onAction,
 }: RepoToolbarProps) {
+  const [draft, setDraft] = useState(filters.query);
+  const [prevQuery, setPrevQuery] = useState(filters.query);
+
+  // Back/Clear
+  // filters.query (the URL) only changes after the debounce fires and the effect calls onAction
+  // prevQuery only watches filters.query, so it can only react to changes that have reached the URL.
+  if (filters.query !== prevQuery) {
+    setPrevQuery(filters.query); // remember the new one
+    setDraft(filters.query); // the box follows the URL
+  }
+
+  const debouncedDraft = useDebouncedValue(draft, 3000);
+  // Send the search once typing settles. Only debouncedDraft is a dependency:
+  // with filters.query in the array, Back would re-send the old draft
+  useEffect(() => {
+    if (debouncedDraft !== filters.query) {
+      onAction({ type: "queryChanged", query: debouncedDraft });
+    }
+  }, [debouncedDraft]);
+
   return (
     <div className="flex flex-wrap items-end gap-3">
       <label className={`${fieldLabel} min-w-0 grow basis-48`}>
@@ -28,10 +50,8 @@ export function RepoToolbar({
           type="search"
           placeholder="Name or description"
           className={fieldClass}
-          value={filters.query}
-          onChange={(e) =>
-            onAction({ type: "queryChanged", query: e.target.value })
-          }
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
         />
       </label>
 
@@ -108,7 +128,10 @@ export function RepoToolbar({
       <button
         type="button"
         className="rounded-md border border-control bg-surface px-3 py-2 text-sm font-medium hover:bg-bg"
-        onClick={() => onAction({ type: "cleared" })}
+        onClick={() => {
+          setDraft("");
+          onAction({ type: "cleared" });
+        }}
       >
         Clear
       </button>

@@ -9,6 +9,8 @@ import { Card } from "./Card";
 import { ProfileCard } from "./ProfileCard";
 import { RepoBrowser } from "./RepoBrowser";
 import { useState } from "react";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { isNumberArray } from "../lib/validator";
 
 type UserPageProps = {
   login: string;
@@ -18,7 +20,12 @@ type UserPageProps = {
 // Chose (b): repos don't need anything from the profile, so the wait is the slower of the two,
 // not both added together. Two RequestStates, because they can be in different states.
 export function UserPage({ login }: UserPageProps) {
-  const [favouriteIds, setFavouriteIds] = useState<number[]>([]);
+  // const [favouriteIds, setFavouriteIds] = useState<number[]>([]);
+  const [favouriteIds, setFavouriteIds] = useLocalStorage(
+    "favourites",
+    [] as number[],
+    isNumberArray,
+  );
   const favouriteCount = favouriteIds.length;
 
   function toggleFavourite(id: number) {
