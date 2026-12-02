@@ -24,7 +24,6 @@ export function RepoBrowser({
   // const [filters, dispatch] = useReducer(filtersReducer, DEFAULT_FILTERS);
   const [params, setParams] = useSearchParams();
   const filters = parseRepoFilters(params);
-
 // The URL is the store: filters are parsed from it every render (never copied into state).
 // The reducer still decides the next filters; typing in the search replaces the history entry,
 // every other change pushes, so Back undoes a choice, not a letter.
