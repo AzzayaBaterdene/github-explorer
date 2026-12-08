@@ -8,7 +8,6 @@ import type { GitHubUser, Repo, RequestState } from "../lib/github-types";
 import { Card } from "./Card";
 import { ProfileCard } from "./ProfileCard";
 import { RepoBrowser } from "./RepoBrowser";
-import { useState } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { isNumberArray } from "../lib/validator";
 
