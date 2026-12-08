@@ -8,6 +8,7 @@
 // Reuse existing types: one source of truth.
 // `import type` = only for checking, removed at runtime.
 import type { Repo } from "./github-types";
+import { sortBy } from "./sortBy";
 import type { Sort } from "./sorts";
 
 // ── INPUT TYPE ───────────────────────────────────────────────
@@ -23,27 +24,42 @@ export type RepoFilters = {
   favouritesOnly: boolean; // on → only repos whose id is in favouriteIds
 };
 
-
-
 // ── SORT RULES: a table, not if/else ─────────────────────────
 // "A list of cases, each with a value" → a table (like SECONDS_IN).
 // Record<Sort, …> forces a rule for EVERY sort: forget one → type error.
 // Outside the function: the rules never change, so create them once.
 // A compare function returns: negative → a first, positive → b first, 0 → keep order.
-const COMPARE: Record<Sort, (a: Repo, b: Repo) => number> = {
+// const COMPARE: Record<Sort, (a: Repo, b: Repo) => number> = {
+//   // ISO dates ("2026-03-01T10:00:00Z") put the year first,
+//   // so text order = time order; no Date needed.
+//   // b before a → NEWEST first.
+//   updated: (a, b) => b.updated_at.localeCompare(a.updated_at),
+
+//   // Numbers: subtraction gives the sign the sort needs.
+//   // b - a → HIGH to LOW. Equal stars → 0 → keep order (toSorted is stable).
+//   stars: (a, b) => b.stargazers_count - a.stargazers_count,
+
+//   // Text: localeCompare knows alphabetical order.
+//   // "en" = same result on every computer.
+//   // sensitivity "base" = ignore case → A, b, c (not A, c, b). a before b → A to Z.
+//   name: (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }),
+// };
+
+//new version
+const SORT_RULES: Record<Sort, { key: keyof Repo; dir: "asc" | "desc" }> = {
   // ISO dates ("2026-03-01T10:00:00Z") put the year first,
   // so text order = time order; no Date needed.
   // b before a → NEWEST first.
-  updated: (a, b) => b.updated_at.localeCompare(a.updated_at),
+  updated: { key: "updated_at", dir: "desc" },
 
   // Numbers: subtraction gives the sign the sort needs.
   // b - a → HIGH to LOW. Equal stars → 0 → keep order (toSorted is stable).
-  stars: (a, b) => b.stargazers_count - a.stargazers_count,
+  stars: { key: "stargazers_count", dir: "desc" },
 
   // Text: localeCompare knows alphabetical order.
   // "en" = same result on every computer.
   // sensitivity "base" = ignore case → A, b, c (not A, c, b). a before b → A to Z.
-  name: (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }),
+  name: { key: "name", dir: "asc" },
 };
 
 // ── MAIN FUNCTION ────────────────────────────────────────────
@@ -106,7 +122,12 @@ export function filterAndSortRepos(
   // Pick the user's rule from the table, and return a NEW sorted array.
   // matching = [] → [] (sorting nothing is fine).
   // toSorted (not sort): never changes the array it's given.
-  return matching.toSorted(COMPARE[filters.sort]);
+  // return matching.sortBy(COMPARE[filters.sort]);
+  return sortBy(
+    matching,
+    SORT_RULES[filters.sort].key,
+    SORT_RULES[filters.sort].dir,
+  );
 }
 
 // ── LANGUAGE OPTIONS for the <select> ────────────────────────
