@@ -1,5 +1,6 @@
 import { SearchForm } from "../components/SearchForm";
 import { NavLink, Outlet } from "react-router";
+import { ThemeToggle } from "../theme/ThemeToggle";
 
 const USING_MOCKS = import.meta.env.VITE_MOCKS === "true";
 
@@ -34,6 +35,7 @@ export default function RootLayout() {
               Mock data
             </span>
           )}
+          <ThemeToggle />
         </div>
       </header>
 
