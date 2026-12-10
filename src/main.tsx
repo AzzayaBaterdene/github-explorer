@@ -6,6 +6,7 @@ import { getRepos, getUser, GitHubError } from "./lib/github.ts";
 import { MOCKS_ENABLED } from "./mocks/flag";
 import { RouterProvider } from "react-router";
 import { router } from "./router.tsx";
+import { ThemeProvider } from "./theme/ThemeProvider.tsx";
 
 console.log("MOCKS_ENABLED", MOCKS_ENABLED, typeof MOCKS_ENABLED); // TEMP
 console.log("raw VITE_MOCKS:", JSON.stringify(import.meta.env.VITE_MOCKS)); // TEMP
@@ -40,8 +41,10 @@ enableMocking().then(() => {
   if (!root) throw new Error('No element with id "root" in index.html');
   createRoot(root).render(
     <StrictMode>
-      <RouterProvider router={router} />
-      {/* <App /> */}
+      <ThemeProvider>
+        <RouterProvider router={router} />
+        {/* <App /> */}
+      </ThemeProvider>
     </StrictMode>,
   );
 

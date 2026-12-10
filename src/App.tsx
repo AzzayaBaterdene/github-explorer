@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SearchForm } from "./components/SearchForm";
 import { UserPage } from "./components/UserPage";
 import { Outlet } from "react-router";
+import { ThemeToggle } from "./theme/ThemeToggle";
 
 const USING_MOCKS = import.meta.env.VITE_MOCKS === "true";
 

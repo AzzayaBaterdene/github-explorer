@@ -24,6 +24,7 @@
   /* Meaning */
   --color-accent: #2f5bd3; /*  5.6 /  5.9  links, primary button, focus ring */
   --color-accent-hover: #2549b0; /* primary button hover (white on it: 7.9) */
+  --color-on-accent: #ffffff; /* text on the accent button: 5.9 (light mode) */
   --color-danger: #b4372f; /*  5.6 /  6.0  error messages */
   --color-warning: #8a5300; /* text and border on warning-soft: 5.6; ★ on surface: 6.3 */
   --color-warning-soft: #fdf0d5; /* warning background (Mock data badge) */
@@ -31,6 +32,34 @@
   /* Shape and type */
   --radius-card: 0.75rem;
   --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ── Dark theme ────────────────────────────────────────────────
+   Same token names, new values. Applied when <html data-theme="dark">.
+   :root[data-theme="dark"] is more specific than Tailwind's :root, so it wins.
+   Contrast checked (WCAG AA): text ≥ 4.5:1 on bg AND surface, controls ≥ 3:1. */
+:root[data-theme="dark"] {
+  color-scheme: dark; /* native scrollbars, inputs and pickers turn dark too */
+
+  /* Surfaces */
+  --color-bg: #12151c; /* page: very dark, not pure black */
+  --color-surface: #1b1f28; /* cards, inputs: a step lighter, so cards lift off the page */
+
+  /* Text: ratio on bg / surface */
+  --color-text: #e6e9ef; /* 15.0 / 13.6 */
+  --color-muted: #a3abba; /*  7.9 /  7.1 */
+
+  /* Lines */
+  --color-border: #353b47; /* decorative dividers only */
+  --color-control: #7d8698; /*  5.0 /  4.5  input/select/checkbox borders */
+
+  /* Meaning */
+  --color-accent: #7ea6ff; /*  7.6 /  6.9  links, primary button, focus ring */
+  --color-accent-hover: #a3c0ff; /* 10.0 / 9.1 */
+  --color-on-accent: #12151c; /* text ON the accent button: 7.6 (white would be 2.4 ✗) */
+  --color-danger: #ff8a80; /*  8.0 /  7.2 */
+  --color-warning: #f2b85b; /* on warning-soft: 7.6; ★ on surface: 9.3 */
+  --color-warning-soft: #3a2c12; /* dark amber badge background */
 }
 
 /* ── Base styles for the whole app ─────────────────────────── */
