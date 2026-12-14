@@ -1,17 +1,21 @@
 import { Link } from "react-router";
 import { formatCount, timeAgo } from "../lib/format";
-import type { Repo } from "../lib/github-types";
+import type { RepoCardData } from "../lib/github-types";
+// import { useFavourites } from "../favourites/FavouritesProvider";
+// import { toFavourite } from "../lib/favourites";
+import { FavouriteButton } from "./FavouriteButton";
 
 type RepoCardProps = {
-  repo: Repo;
-  onToggleFavourite: (id: number) => void;
-  isFavourite: boolean;
+  // repo: Repo;
+  repo: RepoCardData;
+  // onToggleFavourite: (id: number) => void;
+  // isFavourite: boolean;
 };
 
 export function RepoCard({
   repo,
-  onToggleFavourite,
-  isFavourite,
+  // onToggleFavourite,
+  // isFavourite,
 }: RepoCardProps) {
   return (
     <div className="flex flex-col gap-2 py-3">
@@ -28,17 +32,7 @@ export function RepoCard({
           </Link>
         </h3>
 
-        <button
-          type="button"
-          onClick={() => onToggleFavourite(repo.id)}
-          aria-pressed={isFavourite}
-          aria-label={`Favourite ${repo.name}`}
-          className={`grid size-9 shrink-0 place-items-center rounded-md text-lg hover:bg-bg ${
-            isFavourite ? "text-warning" : "text-muted"
-          }`}
-        >
-          {isFavourite ? "★" : "☆"}
-        </button>
+        <FavouriteButton repo={repo} />
       </div>
 
       {repo.description ? (

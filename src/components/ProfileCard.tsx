@@ -1,10 +1,27 @@
 import { Avatar } from "./Avatar";
 import { StatBadge } from "./StatBadge";
 import type { GitHubUser } from "../lib/github-types";
+import { useFavourites } from "../favourites/FavouritesProvider";
 
-type ProfileCardProps = { user: GitHubUser; favouriteCount: number };
+type ProfileCardProps = {
+  user: GitHubUser;
+  // favouriteCount: number
+};
 
-export function ProfileCard({ user, favouriteCount }: ProfileCardProps) {
+export function ProfileCard({
+  user, //favouriteCount
+}: ProfileCardProps) {
+  const { favourites } = useFavourites();
+
+  // 1. this user's prefix, e.g. "octocat/"
+  const ownerPrefix = `${user.login.toLowerCase()}/`;
+
+  // 2. keep only favourites owned by this user, then count them
+  const favouriteCount = favourites.filter((fav) =>
+    fav.full_name.toLowerCase().startsWith(ownerPrefix),
+  ).length;
+
+  // const favouriteCount = favourites.length;
   return (
     <div className="flex items-start gap-4">
       {/* Decorative: the name is printed right next to it, so alt text would repeat it */}

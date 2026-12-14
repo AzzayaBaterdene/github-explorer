@@ -5,6 +5,7 @@ import { errorMessage } from "../lib/error-message";
 import { formatCount, timeAgo } from "../lib/format";
 import { getRepo } from "../lib/github";
 import type { RepoDetail } from "../lib/github-types";
+import { FavouriteButton } from "./FavouriteButton";
 
 // Module-level so useRequest gets the same `load` every render (an inline arrow would refetch in a loop).
 // useRequest passes one argument, so owner and repo travel as "owner/repo"; GitHub names can't contain "/".
@@ -61,7 +62,10 @@ export function RepoPage({ owner, repo }: RepoPageProps) {
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
               {repoData.language && (
                 <span className="inline-flex items-center gap-1">
-                  <span aria-hidden="true" className="size-2.5 rounded-full bg-muted" />
+                  <span
+                    aria-hidden="true"
+                    className="size-2.5 rounded-full bg-muted"
+                  />
                   {repoData.language}
                 </span>
               )}
@@ -109,6 +113,7 @@ export function RepoPage({ owner, repo }: RepoPageProps) {
                 {/* A new tab is a surprise for screen-reader users unless it's announced */}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
+              <FavouriteButton repo={repoData} />
             </div>
           </div>
         </Card>

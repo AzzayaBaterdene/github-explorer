@@ -3,30 +3,32 @@ import type { Repo } from "../lib/github-types";
 import { filterAndSortRepos, languageOptions } from "../lib/repoFilters";
 import { RepoToolbar } from "./RepoToolbar";
 import { RepoList } from "./RepoList";
-import {
-  filtersReducer,
-  type FiltersAction,
-} from "../lib/filtersReducer";
+import { filtersReducer, type FiltersAction } from "../lib/filtersReducer";
 import { useSearchParams } from "react-router";
 import { parseRepoFilters, serializeRepoFilters } from "../lib/repoFiltersUrl";
+import { useFavourites } from "../favourites/FavouritesProvider";
 
 type RepoBrowserProps = {
   repos: Repo[];
-  favouriteIds: number[];
-  onToggleFavourite: (id: number) => void;
+  // favouriteIds: number[];
+  // onToggleFavourite: (id: number) => void;
 };
 
 export function RepoBrowser({
   repos,
-  favouriteIds,
-  onToggleFavourite,
+  // favouriteIds,
+  // onToggleFavourite,
 }: RepoBrowserProps) {
   // const [filters, dispatch] = useReducer(filtersReducer, DEFAULT_FILTERS);
+  const { favourites } = useFavourites();
+
+  // snapshots → ids, calculated each render
+  const favouriteIds = favourites.map((item) => item.id);
   const [params, setParams] = useSearchParams();
   const filters = parseRepoFilters(params);
-// The URL is the store: filters are parsed from it every render (never copied into state).
-// The reducer still decides the next filters; typing in the search replaces the history entry,
-// every other change pushes, so Back undoes a choice, not a letter.
+  // The URL is the store: filters are parsed from it every render (never copied into state).
+  // The reducer still decides the next filters; typing in the search replaces the history entry,
+  // every other change pushes, so Back undoes a choice, not a letter.
   function handleAction(action: FiltersAction) {
     const next = filtersReducer(filters, action);
     const replace = action.type === "queryChanged";
@@ -58,7 +60,7 @@ export function RepoBrowser({
         <RepoList
           repos={visible}
           favouriteIds={favouriteIds}
-          onToggleFavourite={onToggleFavourite}
+          // onToggleFavourite={onToggleFavourite}
         />
       )}
     </div>

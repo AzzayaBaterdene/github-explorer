@@ -5,13 +5,13 @@ import { RepoCard } from "./RepoCard";
 type RepoListProps = {
   repos: Repo[];
   favouriteIds: number[];
-  onToggleFavourite: (id: number) => void;
+  // onToggleFavourite: (id: number) => void;
 };
 
 export function RepoList({
   repos,
-  favouriteIds,
-  onToggleFavourite,
+  // favouriteIds,
+  // onToggleFavourite,
 }: RepoListProps) {
   // if (repos.length === 0) {
   //   return <p className="text-muted">No repositories found.</p>;
@@ -25,8 +25,8 @@ export function RepoList({
       renderItem={(r) => (
         <RepoCard
           repo={r}
-          onToggleFavourite={onToggleFavourite}
-          isFavourite={favouriteIds.includes(r.id)}
+          // onToggleFavourite={onToggleFavourite}
+          // isFavourite={favouriteIds.includes(r.id)}
         />
       )}
       className="divide-y divide-border"

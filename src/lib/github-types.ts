@@ -30,9 +30,29 @@ export type RepoDetail = Repo & {
   owner: { login: string };
 };
 
+// "the fields a card needs": a subset of Repo
+export type RepoCardData = Pick<
+  Repo,
+  | "id"
+  | "name"
+  | "full_name"
+  | "description"
+  | "language"
+  | "stargazers_count"
+  | "forks_count"
+  | "updated_at"
+>;
+
+// the 8 card fields + when you saved it
+export type FavouriteRepo = RepoCardData & { savedAt: string };
+
+// what the reducer will hold, an array (a list)
+export type FavouritesState = FavouriteRepo[];
+
 //Keys are unknown in advance, and the object can be empty ({}). */
 export type LanguageBytes = Record<string, number>;
 
+// a union (exactly one at a time)
 export type RequestState<T> =
   | { status: "idle" }
   | { status: "loading" }

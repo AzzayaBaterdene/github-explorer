@@ -5,6 +5,7 @@ import { RootError } from "./routes/RootError";
 import { UserRoute } from "./routes/UserRoute";
 import { HomePage } from "./components/HomePage";
 import { RepoRoute } from "./routes/RepoRoute";
+import { FavouritesPage } from "./components/FavouritesPage";
 
 // Setting up React Router in data mode, the mode this plan uses.
 export const router = createBrowserRouter([
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: "users/:login", element: <UserRoute /> },
       { path: "repos/:owner/:repo", element: <RepoRoute /> },
+      { path: "favourites", element: <FavouritesPage /> },
       { path: "*", element: <NotFound /> },
     ],
   },

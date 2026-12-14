@@ -8,8 +8,8 @@ import type { GitHubUser, Repo, RequestState } from "../lib/github-types";
 import { Card } from "./Card";
 import { ProfileCard } from "./ProfileCard";
 import { RepoBrowser } from "./RepoBrowser";
-import { useLocalStorage } from "../hooks/useLocalStorage";
-import { isNumberArray } from "../lib/validator";
+// import { useLocalStorage } from "../hooks/useLocalStorage";
+// import { isNumberArray } from "../lib/validator";
 
 type UserPageProps = {
   login: string;
@@ -20,18 +20,18 @@ type UserPageProps = {
 // not both added together. Two RequestStates, because they can be in different states.
 export function UserPage({ login }: UserPageProps) {
   // const [favouriteIds, setFavouriteIds] = useState<number[]>([]);
-  const [favouriteIds, setFavouriteIds] = useLocalStorage(
-    "favourites",
-    [] as number[],
-    isNumberArray,
-  );
-  const favouriteCount = favouriteIds.length;
+  // const [favouriteIds, setFavouriteIds] = useLocalStorage(
+  //   "favourites",
+  //   [] as number[],
+  //   isNumberArray,
+  // );
+  // const favouriteCount = favouriteIds.length;
 
-  function toggleFavourite(id: number) {
-    setFavouriteIds((prev) =>
-      prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id],
-    );
-  }
+  // function toggleFavourite(id: number) {
+  //   setFavouriteIds((prev) =>
+  //     prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id],
+  //   );
+  // }
 
   const profile = useRequest(getUser, login); // fetch data
   const repos = useRequest(getRepos, login); // fetch data
@@ -51,14 +51,14 @@ export function UserPage({ login }: UserPageProps) {
       <ProfileSection
         state={profile}
         login={login}
-        favouriteCount={favouriteCount}
+        // favouriteCount={favouriteCount}
       />
       {!userMissing && (
         <ReposSection
           state={repos}
           login={login}
-          favouriteIds={favouriteIds}
-          onToggleFavourite={toggleFavourite}
+          // favouriteIds={favouriteIds}
+          // onToggleFavourite={toggleFavourite}
         />
       )}
     </div>
@@ -72,15 +72,19 @@ type SectionProps<T> = {
 
 // A & B
 type ProfileSectionProps = SectionProps<GitHubUser> & {
-  favouriteCount: number;
+  // favouriteCount: number;
 };
 
 type ReposSectionProps = SectionProps<Repo[]> & {
-  favouriteIds: number[];
-  onToggleFavourite: (id: number) => void;
+  // favouriteIds: number[];
+  // onToggleFavourite: (id: number) => void;
 };
 
-function ProfileSection({ state, login, favouriteCount }: ProfileSectionProps) {
+function ProfileSection({
+  state,
+  login,
+  //  favouriteCount
+}: ProfileSectionProps) {
   switch (state.status) {
     case "idle":
     case "loading":
@@ -100,7 +104,10 @@ function ProfileSection({ state, login, favouriteCount }: ProfileSectionProps) {
             </a>
           }
         >
-          <ProfileCard user={state.data} favouriteCount={favouriteCount} />
+          <ProfileCard
+            user={state.data}
+            // favouriteCount={favouriteCount}
+          />
         </Card>
       );
 
@@ -123,8 +130,8 @@ function ProfileSection({ state, login, favouriteCount }: ProfileSectionProps) {
 function ReposSection({
   state,
   login,
-  favouriteIds,
-  onToggleFavourite,
+  // favouriteIds,
+  // onToggleFavourite,
 }: ReposSectionProps) {
   switch (state.status) {
     case "idle":
@@ -141,8 +148,8 @@ function ReposSection({
           {/* No key here: App gives UserPage key={login}, which resets everything inside it. */}
           <RepoBrowser
             repos={state.data}
-            favouriteIds={favouriteIds}
-            onToggleFavourite={onToggleFavourite}
+            // favouriteIds={favouriteIds}
+            // onToggleFavourite={onToggleFavourite}
           />
         </Card>
       );
