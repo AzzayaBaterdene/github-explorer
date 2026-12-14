@@ -35,6 +35,7 @@ export const DEFAULT_FILTERS: RepoFilters = {
 // The rules for changing the filters: (filters, action) → the next filters.
 // Not the store: the URL is (see RepoBrowser). This only calculates.
 export function filtersReducer(
+  // an object (one field per setting)
   state: RepoFilters,
   action: FiltersAction,
 ): RepoFilters {

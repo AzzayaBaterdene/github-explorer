@@ -27,6 +27,12 @@ export default function RootLayout() {
             >
               Home
             </NavLink>
+            <NavLink
+              to="/favourites"
+              className="rounded-md px-2 py-1 text-muted underline-offset-4 hover:text-text aria-[current=page]:font-semibold aria-[current=page]:text-text aria-[current=page]:underline"
+            >
+              Favourites
+            </NavLink>
           </nav>
 
           <SearchForm />

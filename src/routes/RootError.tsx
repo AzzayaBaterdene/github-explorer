@@ -1,4 +1,4 @@
-import { Link, useRouteError } from "react-router";
+import { useRouteError } from "react-router";
 
 export function RootError() {
   const error = useRouteError();

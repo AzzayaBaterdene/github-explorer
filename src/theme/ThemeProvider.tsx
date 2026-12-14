@@ -45,6 +45,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // ⑨ The package that gets shared. useMemo keeps the SAME package
   //    until theme changes, so readers don't re-render for nothing.
+  //   const value = { items, dispatch };
   const value = useMemo(
     () => ({
       theme,
