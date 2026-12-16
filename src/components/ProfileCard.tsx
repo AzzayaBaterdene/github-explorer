@@ -28,7 +28,7 @@ export function ProfileCard({
       <Avatar src={user.avatar_url} alt="" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="text-lg font-semibold">{user.name ?? user.login}</p>
+        <p className="text-lg font-semibold">{user.name ?? user.login }</p>
         {user.bio && <p className="break-words">{user.bio}</p>}
         {user.location && <p className="text-sm text-muted">{user.location}</p>}
 

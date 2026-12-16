@@ -8,6 +8,7 @@ import type { GitHubUser, Repo, RequestState } from "../lib/github-types";
 import { Card } from "./Card";
 import { ProfileCard } from "./ProfileCard";
 import { RepoBrowser } from "./RepoBrowser";
+import { useEffect, useRef } from "react";
 // import { useLocalStorage } from "../hooks/useLocalStorage";
 // import { isNumberArray } from "../lib/validator";
 
@@ -35,6 +36,11 @@ export function UserPage({ login }: UserPageProps) {
 
   const profile = useRequest(getUser, login); // fetch data
   const repos = useRequest(getRepos, login); // fetch data
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [login]);
 
   // If the user doesn't exist, the repos card would only repeat "No user called …".
   const userMissing =
@@ -47,21 +53,26 @@ export function UserPage({ login }: UserPageProps) {
     : "grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start";
 
   return (
-    <div className={layout}>
-      <ProfileSection
-        state={profile}
-        login={login}
-        // favouriteCount={favouriteCount}
-      />
-      {!userMissing && (
-        <ReposSection
-          state={repos}
+    <>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {login}
+      </h1>
+      <div className={layout}>
+        <ProfileSection
+          state={profile}
           login={login}
-          // favouriteIds={favouriteIds}
-          // onToggleFavourite={toggleFavourite}
+          // favouriteCount={favouriteCount}
         />
-      )}
-    </div>
+        {!userMissing && (
+          <ReposSection
+            state={repos}
+            login={login}
+            // favouriteIds={favouriteIds}
+            // onToggleFavourite={toggleFavourite}
+          />
+        )}
+      </div>
+    </>
   );
 }
 
@@ -96,19 +107,21 @@ function ProfileSection({
 
     case "success":
       return (
-        <Card
-          title="Profile"
-          action={
-            <a href={state.data.html_url} target="_blank" rel="noreferrer">
-              View on GitHub
-            </a>
-          }
-        >
-          <ProfileCard
-            user={state.data}
-            // favouriteCount={favouriteCount}
-          />
-        </Card>
+        <>
+          <Card
+            title="Profile"
+            action={
+              <a href={state.data.html_url} target="_blank" rel="noreferrer">
+                View on GitHub
+              </a>
+            }
+          >
+            <ProfileCard
+              user={state.data}
+              // favouriteCount={favouriteCount}
+            />
+          </Card>
+        </>
       );
 
     case "error":
