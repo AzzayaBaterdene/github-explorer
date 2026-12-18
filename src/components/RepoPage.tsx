@@ -3,23 +3,13 @@ import { Card } from "./Card";
 import { useRequest } from "../hooks/useRequest";
 import { errorMessage } from "../lib/error-message";
 import { formatCount, timeAgo } from "../lib/format";
-import { getRepo } from "../lib/github";
+import { getRepo, getRepoByFullName } from "../lib/github";
 import type { RepoDetail } from "../lib/github-types";
 import { FavouriteButton } from "./FavouriteButton";
 
 // Module-level so useRequest gets the same `load` every render (an inline arrow would refetch in a loop).
 // useRequest passes one argument, so owner and repo travel as "owner/repo"; GitHub names can't contain "/".
 // async so the throw below becomes a rejection that useRequest's .catch handles (a plain throw would skip it).
-async function getRepoByFullName(
-  fullName: string,
-  signal: AbortSignal,
-): Promise<RepoDetail> {
-  const [owner, repo] = fullName.split("/");
-  if (!owner || !repo) {
-    throw new Error(`Expected "owner/repo", got "${fullName}"`);
-  }
-  return getRepo(owner, repo, signal);
-}
 
 type RepoPageProps = {
   owner: string;

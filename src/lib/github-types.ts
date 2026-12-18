@@ -28,6 +28,11 @@ export type Repo = {
 export type RepoDetail = Repo & {
   topics: string[];
   owner: { login: string };
+  license: { name: string } | null;
+  open_issues_count: number;
+  default_branch: string;
+  created_at: string;
+  pushed_at: string;
 };
 
 // "the fields a card needs": a subset of Repo

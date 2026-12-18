@@ -4,6 +4,7 @@ import type { RepoCardData } from "../lib/github-types";
 // import { useFavourites } from "../favourites/FavouritesProvider";
 // import { toFavourite } from "../lib/favourites";
 import { FavouriteButton } from "./FavouriteButton";
+import { QuickViewButton } from "./QuickViewButton";
 
 type RepoCardProps = {
   // repo: Repo;
@@ -32,7 +33,10 @@ export function RepoCard({
           </Link>
         </h3>
 
-        <FavouriteButton repo={repo} />
+        <div className="flex shrink-0 items-center gap-2">
+          <FavouriteButton repo={repo} />
+          <QuickViewButton repo={repo} />
+        </div>
       </div>
 
       {repo.description ? (

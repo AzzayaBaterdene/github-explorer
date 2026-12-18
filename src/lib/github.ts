@@ -122,3 +122,15 @@ export function getRepo(
     signal,
   );
 }
+
+// module-level, async
+export async function getRepoByFullName(
+  fullName: string,
+  signal: AbortSignal,
+): Promise<RepoDetail> {
+  const [owner, repo] = fullName.split("/");
+  if (!owner || !repo) {
+    throw new Error(`Expected "owner/repo", got "${fullName}"`);
+  }
+  return getRepo(owner, repo, signal);
+}
