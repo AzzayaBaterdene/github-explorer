@@ -9,6 +9,8 @@ import { Card } from "./Card";
 import { ProfileCard } from "./ProfileCard";
 import { RepoBrowser } from "./RepoBrowser";
 import { useEffect, useRef } from "react";
+import { useUser } from "../features/users/queries";
+import type { UseQueryResult } from "@tanstack/react-query";
 // import { useLocalStorage } from "../hooks/useLocalStorage";
 // import { isNumberArray } from "../lib/validator";
 
@@ -34,7 +36,9 @@ export function UserPage({ login }: UserPageProps) {
   //   );
   // }
 
-  const profile = useRequest(getUser, login); // fetch data
+  // const profile = useRequest(getUser, login); // fetch data //replaced!
+  // UserPage calls useUser(login) → Query looks up ["github","user",login] → it serves fresh data from the cache, or runs getUser with its signal → ProfileSection switches on the status.
+  const profile = useUser(login);
   const repos = useRequest(getRepos, login); // fetch data
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -78,12 +82,15 @@ export function UserPage({ login }: UserPageProps) {
 
 type SectionProps<T> = {
   state: RequestState<T>;
+  // state: UseQueryResult<T>;
   login: string;
 };
 
 // A & B
-type ProfileSectionProps = SectionProps<GitHubUser> & {
+type ProfileSectionProps = {
   // favouriteCount: number;
+  state: UseQueryResult<GitHubUser>;
+  login: string;
 };
 
 type ReposSectionProps = SectionProps<Repo[]> & {
@@ -97,8 +104,8 @@ function ProfileSection({
   //  favouriteCount
 }: ProfileSectionProps) {
   switch (state.status) {
-    case "idle":
-    case "loading":
+    // case "idle":
+    case "pending":
       return (
         <Card title="Profile">
           <p role="status">Loading profile…</p>

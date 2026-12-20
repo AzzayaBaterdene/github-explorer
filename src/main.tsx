@@ -8,6 +8,9 @@ import { RouterProvider } from "react-router";
 import { router } from "./router.tsx";
 import { ThemeProvider } from "./theme/ThemeProvider.tsx";
 import { FavouritesProvider } from "./favourites/FavouritesProvider.tsx";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient.ts";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 // console.log("MOCKS_ENABLED", MOCKS_ENABLED, typeof MOCKS_ENABLED); // TEMP
 // console.log("raw VITE_MOCKS:", JSON.stringify(import.meta.env.VITE_MOCKS)); // TEMP
@@ -32,12 +35,15 @@ enableMocking().then(() => {
   if (!root) throw new Error('No element with id "root" in index.html');
   createRoot(root).render(
     <StrictMode>
-      <ThemeProvider>
-        <FavouritesProvider>
-          <RouterProvider router={router} />
-          {/* <App /> */}
-        </FavouritesProvider>
-      </ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <FavouritesProvider>
+            <RouterProvider router={router} />
+            {/* <App /> */}
+          </FavouritesProvider>
+        </ThemeProvider>
+        <ReactQueryDevtools />
+      </QueryClientProvider>
     </StrictMode>,
   );
 
