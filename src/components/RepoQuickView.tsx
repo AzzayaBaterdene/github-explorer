@@ -3,14 +3,16 @@ import { useRequest } from "../hooks/useRequest";
 import { errorMessage } from "../lib/error-message";
 import { formatCount, timeAgo } from "../lib/format";
 import { getRepoByFullName } from "../lib/github";
+import { useRepoQuery } from "../features/users/queries";
 
 // Fetches one repo's details while the quick-view modal is open (mounted only when open).
 export function RepoQuickView({ fullName }: { fullName: string }) {
-  const state = useRequest(getRepoByFullName, fullName);
+  //   const state = useRequest(getRepoByFullName, fullName);
+  const state = useRepoQuery(fullName);
 
   switch (state.status) {
-    case "idle":
-    case "loading":
+    // case "idle":
+    case "pending":
       return (
         <p role="status" className="text-muted">
           Loading repository…

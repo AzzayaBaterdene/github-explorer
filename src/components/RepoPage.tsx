@@ -6,6 +6,7 @@ import { formatCount, timeAgo } from "../lib/format";
 import { getRepo, getRepoByFullName } from "../lib/github";
 import type { RepoDetail } from "../lib/github-types";
 import { FavouriteButton } from "./FavouriteButton";
+import { useRepoQuery } from "../features/users/queries";
 
 // Module-level so useRequest gets the same `load` every render (an inline arrow would refetch in a loop).
 // useRequest passes one argument, so owner and repo travel as "owner/repo"; GitHub names can't contain "/".
@@ -17,11 +18,13 @@ type RepoPageProps = {
 };
 
 export function RepoPage({ owner, repo }: RepoPageProps) {
-  const state = useRequest(getRepoByFullName, `${owner}/${repo}`);
+  // const state = useRequest(getRepoByFullName, `${owner}/${repo}`);
+  const fullName = `${owner}/${repo}`;
+  const state = useRepoQuery(fullName);
 
   switch (state.status) {
-    case "idle":
-    case "loading":
+    // case "idle":
+    case "pending":
       return (
         <p role="status" className="text-muted">
           Loading repository…
@@ -33,7 +36,7 @@ export function RepoPage({ owner, repo }: RepoPageProps) {
         <p role="alert" className="text-danger">
           {errorMessage(state.error, {
             kind: "repository",
-            name: `${owner}/${repo}`,
+            name: fullName,
           })}
         </p>
       );
