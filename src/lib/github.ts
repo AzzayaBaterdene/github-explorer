@@ -1,7 +1,14 @@
 // src/lib/github.ts
 // Everything that talks to GitHub lives here. Components call getUser / getRepos and never
 // build URLs, set headers or look at status codes: they check GitHubError.kind instead.
-import type { GitHubUser, Repo, RepoDetail } from "./github-types";
+import type {
+  GitHubUser,
+  LanguageBytes,
+  Repo,
+  RepoDetail,
+  ReposPage,
+} from "./github-types";
+import { parseLinkHead, type Pagination } from "./linkHeader";
 
 const BASE_URL = "https://api.github.com";
 
@@ -59,6 +66,28 @@ function readResetTime(res: Response): Date | undefined {
 }
 
 async function githubFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await rawGithubFetch(path, signal);
+
+  // Not checked: TypeScript trusts that this JSON is a T. Zod comes later.
+  return (await res.json()) as T;
+}
+
+async function githubFetchWithLink<T>(
+  path: string,
+  signal?: AbortSignal,
+): Promise<{ data: T; pagination: Pagination }> {
+  const res = await rawGithubFetch(path, signal);
+
+  return {
+    data: (await res.json()) as T,
+    pagination: parseLinkHead(res.headers.get("link")),
+  };
+}
+
+async function rawGithubFetch(
+  path: string,
+  signal?: AbortSignal,
+): Promise<Response> {
   const url = BASE_URL + path;
 
   // fetch only throws when there's no answer at all (offline, or cancelled). This catch is
@@ -91,8 +120,7 @@ async function githubFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
     throw new GitHubError("http", { status: res.status }); // anything else: 403 permission, 500, …
   }
 
-  // Not checked: TypeScript trusts that this JSON is a T. Zod comes later.
-  return (await res.json()) as T;
+  return res;
 }
 
 // Encode only the login (outside data), never the "/" we write ourselves.
@@ -104,12 +132,16 @@ export function getUser(
   return githubFetch<GitHubUser>(`/users/${encodeURIComponent(login)}`, signal);
 }
 
-export function getRepos(login: string, signal?: AbortSignal): Promise<Repo[]> {
-  // NEW: signal
-  return githubFetch<Repo[]>(
-    `/users/${encodeURIComponent(login)}/repos?per_page=${REPOS_PER_PAGE}`,
+export async function getRepos(
+  login: string,
+  page: number,
+  signal?: AbortSignal,
+): Promise<ReposPage> {
+  const { data, pagination } = await githubFetchWithLink<Repo[]>(
+    `/users/${encodeURIComponent(login)}/repos?per_page=${REPOS_PER_PAGE}&page=${page}`,
     signal,
   );
+  return { repos: data, pagination };
 }
 
 export function getRepo(
@@ -133,4 +165,18 @@ export async function getRepoByFullName(
     throw new Error(`Expected "owner/repo", got "${fullName}"`);
   }
   return getRepo(owner, repo, signal);
+}
+
+export async function getLanguages(
+  fullName: string,
+  signal?: AbortSignal,
+): Promise<LanguageBytes> {
+  const [owner, repo] = fullName.split("/");
+  if (!owner || !repo) {
+    throw new Error(`Expected "owner/repo", got "${fullName}"`);
+  }
+  return githubFetch<LanguageBytes>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/languages`,
+    signal,
+  );
 }

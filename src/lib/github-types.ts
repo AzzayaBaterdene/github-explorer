@@ -1,3 +1,5 @@
+import type { Pagination } from "./linkHeader";
+
 export type GitHubUser = {
   login: string;
   name: string | null;
@@ -34,6 +36,8 @@ export type RepoDetail = Repo & {
   created_at: string;
   pushed_at: string;
 };
+
+export type ReposPage = { repos: Repo[]; pagination: Pagination };
 
 // "the fields a card needs": a subset of Repo
 export type RepoCardData = Pick<

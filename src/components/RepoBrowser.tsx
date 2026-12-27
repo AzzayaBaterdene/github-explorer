@@ -29,10 +29,19 @@ export function RepoBrowser({
   // The URL is the store: filters are parsed from it every render (never copied into state).
   // The reducer still decides the next filters; typing in the search replaces the history entry,
   // every other change pushes, so Back undoes a choice, not a letter.
+
   function handleAction(action: FiltersAction) {
     const next = filtersReducer(filters, action);
     const replace = action.type === "queryChanged";
-    setParams(serializeRepoFilters(next), { replace });
+    setParams(
+      (prev) => {
+        const params = new URLSearchParams(serializeRepoFilters(next));
+        const page = prev.get("page"); // keep the page the user is on
+        if (page) params.set("page", page);
+        return params;
+      },
+      { replace },
+    );
   }
 
   if (repos.length === 0) {
@@ -52,7 +61,7 @@ export function RepoBrowser({
         onAction={handleAction}
       />
       <p className="text-sm text-muted">
-        Showing {visible.length} of {repos.length}
+        Showing {visible.length} of {repos.length} on this page
       </p>
       {visible.length === 0 ? (
         <p className="text-muted">No repositories match your filters.</p>

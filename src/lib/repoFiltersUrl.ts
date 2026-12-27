@@ -56,3 +56,9 @@ export function serializeRepoFilters(filters: RepoFilters): URLSearchParams {
     p.set("fav", filters.favouritesOnly ? "1" : "0");
   return p;
 }
+
+export function parsePage(value: string | null): number {
+  if (value === null) return 1;
+  const page = Number(value);
+  return Number.isInteger(page) && page > 0 ? page : 1;
+}

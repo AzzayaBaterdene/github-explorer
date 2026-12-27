@@ -2,11 +2,13 @@ import { Link } from "react-router";
 import { Card } from "./Card";
 import { useRequest } from "../hooks/useRequest";
 import { errorMessage } from "../lib/error-message";
-import { formatCount, timeAgo } from "../lib/format";
+import { formatCount, languagePercentages, timeAgo } from "../lib/format";
 import { getRepo, getRepoByFullName } from "../lib/github";
 import type { RepoDetail } from "../lib/github-types";
 import { FavouriteButton } from "./FavouriteButton";
 import { useRepoQuery } from "../features/users/queries";
+import { LanguageBar } from "./LanguageBar";
+import { LanguagesSection } from "./LanguagesSection";
 
 // Module-level so useRequest gets the same `load` every render (an inline arrow would refetch in a loop).
 // useRequest passes one argument, so owner and repo travel as "owner/repo"; GitHub names can't contain "/".
@@ -109,6 +111,7 @@ export function RepoPage({ owner, repo }: RepoPageProps) {
               <FavouriteButton repo={repoData} />
             </div>
           </div>
+          <LanguagesSection fullName={fullName} />
         </Card>
       );
     }

@@ -4,13 +4,23 @@
 import { useRequest } from "../hooks/useRequest";
 import { GitHubError, getRepos, getUser } from "../lib/github";
 import { errorMessage } from "../lib/error-message";
-import type { GitHubUser, Repo, RequestState } from "../lib/github-types";
+import type {
+  GitHubUser,
+  Repo,
+  ReposPage,
+  RequestState,
+} from "../lib/github-types";
 import { Card } from "./Card";
 import { ProfileCard } from "./ProfileCard";
 import { RepoBrowser } from "./RepoBrowser";
 import { useEffect, useRef } from "react";
 import { useReposQuery, useUserQuery } from "../features/users/queries";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
+import { parsePage } from "../lib/repoFiltersUrl";
+import { Pager } from "./Pager";
+import { EmptyPageMessage } from "./EmptyPageMessage";
+
 // import { useLocalStorage } from "../hooks/useLocalStorage";
 // import { isNumberArray } from "../lib/validator";
 
@@ -39,9 +49,20 @@ export function UserPage({ login }: UserPageProps) {
   // const profile = useRequest(getUser, login); // fetch data //replaced by useQuery!
   // const repos = useRequest(getRepos, login); // fetch data // replaced by useQuery!
   // UserPage calls useUser(login) → Query looks up ["github","user",login] → it serves fresh data from the cache, or runs getUser with its signal → ProfileSection switches on the status.
+  const [params, setParams] = useSearchParams();
+  const page = parsePage(params.get("page"));
+
   const profile = useUserQuery(login);
-  const repos = useReposQuery(login);
+  const repos = useReposQuery(login, page);
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  function goTo(n: number) {
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("page", String(n));
+      return next;
+    });
+  }
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -72,6 +93,8 @@ export function UserPage({ login }: UserPageProps) {
           <ReposSection
             state={repos}
             login={login}
+            page={page}
+            onPage={goTo}
             // favouriteIds={favouriteIds}
             // onToggleFavourite={toggleFavourite}
           />
@@ -92,9 +115,11 @@ type ProfileSectionProps = SectionProps<GitHubUser> & {
   // favouriteCount: number;
 };
 
-type ReposSectionProps = SectionProps<Repo[]> & {
+type ReposSectionProps = SectionProps<ReposPage> & {
   // favouriteIds: number[];
   // onToggleFavourite: (id: number) => void;
+  page: number;
+  onPage: (n: number) => void;
 };
 
 function ProfileSection({
@@ -149,6 +174,8 @@ function ProfileSection({
 function ReposSection({
   state,
   login,
+  page,
+  onPage,
   // favouriteIds,
   // onToggleFavourite,
 }: ReposSectionProps) {
@@ -161,17 +188,37 @@ function ReposSection({
         </Card>
       );
 
-    case "success":
+    case "success": {
+      const { repos, pagination } = state.data;
+      const last = pagination.last ?? page;
+      const hasNext = Boolean(pagination.next);
+      const pastEnd = repos.length === 0 && page > 1;
       return (
         <Card title="Repositories">
           {/* No key here: App gives UserPage key={login}, which resets everything inside it. */}
-          <RepoBrowser
-            repos={state.data}
-            // favouriteIds={favouriteIds}
-            // onToggleFavourite={onToggleFavourite}
-          />
+          <div
+            aria-busy={state.isFetching}
+            className={state.isPlaceholderData ? "opacity-60" : undefined}
+          >
+            {pastEnd ? (
+              <EmptyPageMessage page={page} onPage={onPage} />
+            ) : (
+              <RepoBrowser repos={repos} />
+            )}
+
+            {!pastEnd && (last > 1 || page > 1) && (
+              <Pager
+                page={page}
+                last={last}
+                hasNext={hasNext}
+                onPage={onPage}
+                busy={state.isPlaceholderData}
+              />
+            )}
+          </div>
         </Card>
       );
+    }
 
     case "error":
       return (
