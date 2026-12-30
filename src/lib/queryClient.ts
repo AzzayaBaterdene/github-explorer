@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { GitHubError } from "./github";
+import { ApiShapeError, GitHubError } from "./github";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -11,6 +11,9 @@ export const queryClient = new QueryClient({
 });
 
 export function shouldRetry(failureCount: number, error: Error): boolean {
+  // never retry a shape error
+  if (error instanceof ApiShapeError) return false;
+
   if (error instanceof GitHubError) {
     //retrying cant help
     if (error.kind === "not_found" || error.kind === "rate_limited")

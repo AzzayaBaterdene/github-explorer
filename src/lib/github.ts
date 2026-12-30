@@ -1,6 +1,7 @@
 // src/lib/github.ts
 // Everything that talks to GitHub lives here. Components call getUser / getRepos and never
 // build URLs, set headers or look at status codes: they check GitHubError.kind instead.
+import { z } from "zod";
 import type {
   GitHubUser,
   LanguageBytes,
@@ -9,6 +10,12 @@ import type {
   ReposPage,
 } from "./github-types";
 import { parseLinkHead, type Pagination } from "./linkHeader";
+import {
+  GitHubUserSchema,
+  LanguagesSchema,
+  RepoDetailSchema,
+  RepoSchema,
+} from "./schemas";
 
 const BASE_URL = "https://api.github.com";
 
@@ -48,6 +55,17 @@ export class GitHubError extends Error {
   }
 }
 
+export class ApiShapeError extends Error {
+  readonly issues: z.ZodError["issues"];
+
+  constructor(issues: z.ZodError["issues"]) {
+    super("Unexpected data from GitHub");
+
+    this.name = "ApiShapeError";
+    this.issues = issues;
+  }
+}
+
 // NEW: an aborted fetch rejects with a DOMException named "AbortError".
 /** True when the request was cancelled on purpose (the login changed, or the page unmounted). */
 export function isAbortError(error: unknown): boolean {
@@ -65,21 +83,42 @@ function readResetTime(res: Response): Date | undefined {
   return new Date(seconds * 1000);
 }
 
-async function githubFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function githubFetch<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await rawGithubFetch(path, signal);
 
   // Not checked: TypeScript trusts that this JSON is a T. Zod comes later.
-  return (await res.json()) as T;
+  // return (await res.json()) as T;
+
+  // Checked: with Zod
+  const result = schema.safeParse(await res.json());
+  if (!result.success) {
+    console.error("Unexpected shape from", path, result.error.issues);
+    throw new ApiShapeError(result.error.issues);
+  }
+
+  return result.data;
 }
 
 async function githubFetchWithLink<T>(
   path: string,
+  schema: z.ZodType<T>,
   signal?: AbortSignal,
 ): Promise<{ data: T; pagination: Pagination }> {
   const res = await rawGithubFetch(path, signal);
 
+  //with Zod
+  const result = schema.safeParse(await res.json());
+  if (!result.success) {
+    console.error("Unexpected shape from", path, result.error.issues);
+    throw new ApiShapeError(result.error.issues);
+  }
+
   return {
-    data: (await res.json()) as T,
+    data: result.data,
     pagination: parseLinkHead(res.headers.get("link")),
   };
 }
@@ -129,7 +168,11 @@ export function getUser(
   signal?: AbortSignal,
 ): Promise<GitHubUser> {
   // NEW: signal
-  return githubFetch<GitHubUser>(`/users/${encodeURIComponent(login)}`, signal);
+  return githubFetch(
+    `/users/${encodeURIComponent(login)}`,
+    GitHubUserSchema,
+    signal,
+  );
 }
 
 export async function getRepos(
@@ -137,8 +180,9 @@ export async function getRepos(
   page: number,
   signal?: AbortSignal,
 ): Promise<ReposPage> {
-  const { data, pagination } = await githubFetchWithLink<Repo[]>(
+  const { data, pagination } = await githubFetchWithLink(
     `/users/${encodeURIComponent(login)}/repos?per_page=${REPOS_PER_PAGE}&page=${page}`,
+    z.array(RepoSchema),
     signal,
   );
   return { repos: data, pagination };
@@ -149,8 +193,9 @@ export function getRepo(
   repo: string,
   signal?: AbortSignal,
 ): Promise<RepoDetail> {
-  return githubFetch<RepoDetail>(
+  return githubFetch(
     `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+    RepoDetailSchema,
     signal,
   );
 }
@@ -175,8 +220,10 @@ export async function getLanguages(
   if (!owner || !repo) {
     throw new Error(`Expected "owner/repo", got "${fullName}"`);
   }
-  return githubFetch<LanguageBytes>(
+
+  return githubFetch(
     `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/languages`,
+    LanguagesSchema,
     signal,
   );
 }

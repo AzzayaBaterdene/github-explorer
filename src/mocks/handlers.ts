@@ -45,6 +45,9 @@ const ERROR_SCENARIOS: Record<string, () => Response> = {
     HttpResponse.json({ message: "Server Error" }, { status: 500 }),
 
   "mock-offline": () => HttpResponse.error(), // fetch rejects, like having no wifi
+
+  // 13B: GitHub "succeeds" (status 200) but sends the wrong shape: login is a number, followers a string.
+  "mock-broken": () => HttpResponse.json({ login: 123, followers: "lots" }),
 };
 
 // Step 9: the profile works but the repos fail, to show the two requests are independent.

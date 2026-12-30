@@ -1,7 +1,7 @@
 // src/lib/error-message.ts
 // Turns any error into the sentence the user sees. Pure: no React, no fetch, easy to test.
 
-import { GitHubError } from "./github";
+import { ApiShapeError, GitHubError } from "./github";
 
 export type FormatTime = (date: Date) => string;
 
@@ -22,6 +22,8 @@ export function errorMessage(
   target: LookupTarget,
   formatTime: FormatTime = defaultFormatTime,
 ): string {
+  if (error instanceof ApiShapeError) return "Unexpected data from GitHub.";
+
   // Not our error (a bug, or something odd was thrown): one general message.
   if (!(error instanceof GitHubError)) {
     return "Something went wrong. Please try again.";
